@@ -2,7 +2,7 @@
 # Send one stateless MCP 2026-07-28 request with curl (format from the Quarkus MCP Server docs).
 #   ./mcp-call.sh tools/list
 #   ./mcp-call.sh tools/call get_metric '{"name":"hikaricp.connections.pending"}'
-METHOD="$1"; TOOL="${2:-}"; ARGS="${3:-{\}}"
+METHOD="$1"; TOOL="${2:-}"; ARGS="${3:-}"; [ -z "$ARGS" ] && ARGS="{}"
 META='"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"curl-client","version":"1.0.0"},"io.modelcontextprotocol/clientCapabilities":{}}'
 if [ "$METHOD" = "tools/call" ]; then
   PARAMS="{\"name\":\"$TOOL\",\"arguments\":$ARGS,$META}"

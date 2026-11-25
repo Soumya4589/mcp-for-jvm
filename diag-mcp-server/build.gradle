@@ -12,6 +12,7 @@ dependencies {
     implementation enforcedPlatform("io.quarkiverse.mcp:quarkus-mcp-server-bom:${mcpServerVersion}")
     implementation 'io.quarkiverse.mcp:quarkus-mcp-server-http'
     implementation 'io.quarkus:quarkus-arc'
+    implementation 'io.quarkus:quarkus-jackson'
 }
 
 group = 'demo'
