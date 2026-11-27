@@ -34,11 +34,18 @@ public class ActuatorClient {
 
     // GET {baseUrl}/{path}. Returns the parsed JSON body together with the HTTP status.
     public Result get(String path) {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + "/" + path))
-                .timeout(TIMEOUT)
-                .header("Accept", "application/json")
-                .GET()
-                .build();
+        return send(HttpRequest.newBuilder(URI.create(baseUrl + "/" + path)).GET());
+    }
+
+    // POST {baseUrl}/{path} with a JSON body. Actuator write operations answer 204 No Content.
+    public Result post(String path, String jsonBody) {
+        return send(HttpRequest.newBuilder(URI.create(baseUrl + "/" + path))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(jsonBody)));
+    }
+
+    private Result send(HttpRequest.Builder builder) {
+        HttpRequest request = builder.timeout(TIMEOUT).header("Accept", "application/json").build();
         try {
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
             return new Result(response.statusCode(), json.readTree(response.body()));
