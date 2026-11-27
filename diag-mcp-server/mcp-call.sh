@@ -2,6 +2,9 @@
 # Send one stateless MCP 2026-07-28 request with curl (format from the Quarkus MCP Server docs).
 #   ./mcp-call.sh tools/list
 #   ./mcp-call.sh tools/call get_metric '{"name":"hikaricp.connections.pending"}'
+#   ./mcp-call.sh resources/list
+#   ./mcp-call.sh resources/read runbook://broken-app
+#   ./mcp-call.sh prompts/get diagnose-slow-service '{"symptom":"checkout is slow"}'
 #
 # Approval (elicitation) retry: the 4th argument is extra JSON put into params, e.g. the
 # user's answer and the requestState copied from the input_required result:
@@ -13,8 +16,13 @@ METHOD="$1"; TOOL="${2:-}"; ARGS="${3:-}"; [ -z "$ARGS" ] && ARGS="{}"
 EXTRA="${4:-}"; EXTRA="${EXTRA#\{}"; EXTRA="${EXTRA%\}}"; [ -n "$EXTRA" ] && EXTRA="$EXTRA,"
 # This client declares elicitation support, so tools may ask the human (you) for input.
 META='"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"curl-client","version":"1.0.0"},"io.modelcontextprotocol/clientCapabilities":{"elicitation":{}}}'
-if [ "$METHOD" = "tools/call" ]; then
+# tools/call and prompts/get name their target in params.name, resources/read in params.uri.
+# All three must repeat it in the Mcp-Name header (checked by the server).
+if [ "$METHOD" = "tools/call" ] || [ "$METHOD" = "prompts/get" ]; then
   PARAMS="{\"name\":\"$TOOL\",\"arguments\":$ARGS,$EXTRA$META}"
+  NAME_HEADER=(-H "Mcp-Name: $TOOL")
+elif [ "$METHOD" = "resources/read" ]; then
+  PARAMS="{\"uri\":\"$TOOL\",$EXTRA$META}"
   NAME_HEADER=(-H "Mcp-Name: $TOOL")
 else
   PARAMS="{$EXTRA$META}"
