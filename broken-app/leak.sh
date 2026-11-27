@@ -4,4 +4,5 @@
 N="${1:-150}"
 for i in $(seq 1 "$N"); do
   curl -s http://localhost:8080/leak; echo
+  sleep 1
 done
